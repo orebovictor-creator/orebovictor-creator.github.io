@@ -1,0 +1,8 @@
+CHECK 2026-11
+PASS  Every raw row is in the report or in 'Left out'  (1,512 = 1,494 + 18)
+PASS  Tonnes: raw file less left out = report = database  (66,118.8 / 66,118.8 / 66,118.8)
+PASS  TEUs: raw file less left out = report = database  (1,386 / 1,386 / 1,386)
+PASS  Report and database have the same number of lines  (1,494 / 1,494)
+PASS  Every repeated row was caught  (12 repeats in the raw file)
+PASS  Every line has a customer  (0 without)
+RESULT: ALL CHECKS PASSED

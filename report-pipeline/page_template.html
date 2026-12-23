@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Monthly cargo report pipeline | Victor Orebo</title>
+<meta name="description" content="A demo project on invented data: clean a messy cargo manifest, check customer names, build the monthly Excel report and dashboard, and reconcile the totals.">
+<link rel="canonical" href="https://orebovictor-creator.github.io/report-pipeline/">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,500..800&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+:root{--ink:#0E232C;--paper:#F3F6F5;--panel:#FFFFFF;--line:#D3DDDB;--mute:#4E626A;--teal:#0F6B66;--orange:#C2451C;--amber:#F2B134;--blue:#2A62A8;--disp:'Archivo',Arial,sans-serif;--body:'IBM Plex Sans',Arial,sans-serif;--mono:'IBM Plex Mono',Consolas,monospace;color-scheme:light}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--paper);color:var(--ink);font:400 17px/1.6 var(--body)}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+a{color:var(--teal)}a:focus-visible,button:focus-visible,select:focus-visible,summary:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
+.wrap{max-width:1120px;margin:0 auto;padding:0 22px}
+h1,h2,h3{font-family:var(--disp);line-height:1.1;margin:0;text-wrap:balance}h2{font-size:clamp(1.6rem,3.6vw,2.3rem);font-weight:750;font-stretch:112%}h3{font-size:1.1rem;font-weight:720}
+.top{background:var(--ink);color:#fff}.top .wrap{display:flex;justify-content:space-between;gap:16px;align-items:center;min-height:60px}
+.top a{color:#fff;text-decoration:none;font:750 1.05rem var(--disp);font-stretch:115%}.top a.back{font:400 .95rem var(--body);color:#D5E3E2}
+.hero{background:var(--ink);color:#fff;padding:34px 0 52px}.tag{font:500 .8rem var(--mono);color:#BDE3DB;margin:0 0 14px}
+.hero h1{font-size:clamp(2rem,4.6vw,3.1rem);font-weight:780;font-stretch:110%;max-width:24ch}
+.hero p.sub{color:#C6D5D6;max-width:60ch;margin:18px 0 26px}
+.btns{display:flex;flex-wrap:wrap;gap:12px}.btn{display:inline-block;padding:11px 20px;border-radius:4px;font-weight:600;text-decoration:none;background:var(--amber);color:var(--ink);border:1.5px solid var(--amber)}.btn.ghost{background:transparent;color:#fff;border-color:#6E8A90}
+.proof{background:var(--panel);border-bottom:1px solid var(--line)}
+.proof .wrap{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px;padding-top:26px;padding-bottom:26px}
+@media(min-width:860px){.proof .wrap{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.proof b{display:block;font:780 1.9rem/1.15 var(--disp);font-stretch:110%;font-variant-numeric:tabular-nums}.proof span{display:block;color:var(--mute);font-size:.9rem;line-height:1.4;margin-top:4px}
+section{padding:54px 0 0}section>.wrap>p.lead{color:var(--mute);margin:10px 0 0;max-width:65ch}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px;margin:24px 0 0;padding:0;list-style:none;counter-reset:s}
+.steps li{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:18px;counter-increment:s}
+.steps li::before{content:"0" counter(s);font:500 .8rem var(--mono);color:var(--orange);display:block;margin-bottom:8px}.steps p{margin:8px 0 0;font-size:.94rem;line-height:1.5}
+.ex{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;margin-top:18px;font:400 .8rem/1.5 var(--mono)}@media(min-width:760px){.ex{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.ex div{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:14px 16px;overflow-wrap:anywhere}.ex b{display:block;font:600 .85rem var(--body);margin-bottom:8px}
+.ex ul{margin:0;padding:0;list-style:none}.ex li{padding:4px 0;border-bottom:1px dashed var(--line)}.ex li:last-child{border:0}
+.filters{display:flex;flex-wrap:wrap;gap:12px;margin:22px 0 16px}.filters label{display:flex;flex-direction:column;font:500 .78rem var(--mono);color:var(--mute);gap:4px}
+.filters select{font:400 .95rem var(--body);color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:4px;padding:8px 10px;min-width:170px}
+.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}@media(min-width:760px){.tiles{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.tile{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:14px 16px}.tile span{display:block;font-size:.82rem;color:var(--mute)}.tile b{display:block;font:750 1.6rem/1.25 var(--disp);font-variant-numeric:tabular-nums}.tile small{display:block;font:400 .76rem/1.4 var(--mono);color:var(--mute);margin-top:2px}
+.grid{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;margin-top:14px}@media(min-width:900px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.wide{grid-column:1/-1}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:18px;min-width:0}.card h3{margin-bottom:4px}.card .note{margin:0 0 12px;font-size:.82rem;color:var(--mute)}
+.key{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:.82rem;margin-bottom:8px}.key i{display:inline-block;width:11px;height:11px;border-radius:2px;margin-right:6px}
+svg{display:block;width:100%;height:auto;overflow:visible}svg text{font:400 11px var(--mono);fill:var(--mute)}
+.col{cursor:pointer}.col rect.hit{fill:transparent}.col.on rect.hit{fill:#E7EEED}
+.bar{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr) 6.4em;gap:10px;align-items:center;font-size:.82rem;line-height:1.25;margin:7px 0}
+.bar .t{height:14px}.bar .t i{display:block;height:100%;background:var(--teal);border-radius:0 4px 4px 0;min-width:2px}.bar .v{font:400 .78rem var(--mono);text-align:right;font-variant-numeric:tabular-nums}.bar .v small{display:block;color:var(--mute);font-size:.72rem}
+table{width:100%;border-collapse:collapse;font-size:.86rem}th{text-align:left;font:500 .75rem var(--mono);color:var(--mute);border-bottom:2px solid var(--ink);padding:6px 10px 6px 0}td{border-bottom:1px solid var(--line);padding:7px 10px 7px 0;vertical-align:top}td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+.pass{font:600 .75rem var(--mono);color:var(--teal);white-space:nowrap}.fail{font:600 .75rem var(--mono);color:var(--orange);white-space:nowrap}
+details{margin-top:10px;font-size:.86rem}summary{cursor:pointer;color:var(--teal);font-weight:600}
+.tip{position:fixed;pointer-events:none;background:var(--ink);color:#fff;font:400 .78rem/1.45 var(--mono);padding:8px 10px;border-radius:4px;display:none;z-index:9;max-width:260px}
+.two{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;margin-top:20px}@media(min-width:820px){.two{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.two ul{margin:10px 0 0;padding-left:20px;font-size:.94rem}.two li{margin:6px 0}
+pre{background:var(--ink);color:#E7F1F0;border-radius:6px;padding:16px;overflow-x:auto;font:400 .82rem/1.7 var(--mono);margin:18px 0 0}
+footer{margin-top:60px;background:var(--ink);color:#C6D5D6;padding:30px 0;font-size:.92rem}footer a{color:var(--amber)}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap"><a href="../">Victor Orebo</a><a class="back" href="../#work">&larr; All work</a></div></header>
+<div class="hero"><div class="wrap">
+<p class="tag">Demo project &middot; every company and number here is made up</p>
+<h1>One run from a messy cargo file to a checked monthly report</h1>
+<p class="sub">Monthly cargo reporting is part of my freelance work. This demo shows how such a workflow can run, using invented companies, so you can click through it, download the report and run the code.</p>
+<div class="btns"><a class="btn" href="#dashboard">Try the dashboard</a><a class="btn ghost" href="sample/cargo_report_2026-11.xlsx" download>Download the Excel report</a><a class="btn ghost" href="https://github.com/orebovictor-creator/orebovictor-creator.github.io/tree/main/report-pipeline">See the code</a></div>
+</div></div>
+<div class="proof"><div class="wrap" id="proof"></div></div>
+
+<main>
+<section><div class="wrap">
+<h2>The problem</h2>
+<p class="lead">A raw manifest types one company many ways, repeats some lines and leaves gaps. Count it as it is and the biggest customers look smaller than they are.</p>
+<div class="ex">
+<div><b>As typed in the file</b><ul id="ex-in"></ul></div>
+<div><b>In the report</b><ul><li id="ex-out"></li></ul></div>
+<div><b>Kept apart, on purpose</b><ul id="ex-twin"></ul></div>
+</div>
+</div></section>
+
+<section><div class="wrap">
+<h2>How it works</h2>
+<ol class="steps">
+<li><h3>Read and tidy</h3><p>Python reads the month's file, fixes dates and weights, maps destinations and sets aside bad lines with the reason for each.</p></li>
+<li><h3>A person checks names</h3><p>It proposes one customer for every spelling and marks the doubtful ones orange in an Excel sheet. You correct those; it remembers next month.</p></li>
+<li><h3>Build the report</h3><p>SQL compares this month with earlier ones. The Excel report uses live formulas, and this dashboard updates from the same database.</p></li>
+<li><h3>Reconcile</h3><p>The raw file is read again, separately. Rows, tonnes and TEUs must match the report, or the run says FAIL.</p></li>
+</ol>
+</div></section>
+
+<section id="dashboard"><div class="wrap">
+<h2>The dashboard</h2>
+<p class="lead">Choose a month, country or cargo type. Click a column in the trend to jump to that month.</p>
+<div class="filters">
+<label>Month<select id="f-month"></select></label>
+<label>Country<select id="f-country"></select></label>
+<label>Cargo type<select id="f-type"></select></label>
+</div>
+<div class="tiles" id="tiles" aria-live="polite"></div>
+<div class="grid">
+<div class="card wide"><h3>Tonnes by month</h3><div class="key"><span><i style="background:#2A62A8"></i>Containerised</span><span><i style="background:#C2451C"></i>Conventional</span></div><svg id="trend" role="img" aria-label="Tonnes by month, split into containerised and conventional cargo"></svg>
+<details><summary>Show as a table</summary><div id="trend-table"></div></details></div>
+<div class="card"><h3>Top ten customers</h3><p class="note">Tonnes, with the change from the month before.</p><div id="top"></div></div>
+<div class="card"><h3>Cargo by commodity</h3><p class="note">Tonnes in the chosen month.</p><div id="commodity"></div></div>
+<div class="card"><h3>Regular customers who went quiet</h3><p class="note">Shipped in at least two of the three months before, nothing this month. Average tonnes a month.</p><div id="stopped"></div></div>
+<div class="card"><h3>Checks for this month</h3><p class="note">Whole file, not filtered.</p><div id="checks"></div></div>
+</div>
+</div></section>
+
+<section><div class="wrap">
+<h2>How well it did</h2>
+<p class="lead" id="score"></p>
+<div class="two">
+<div class="card"><h3>What the PASS / FAIL check proves</h3><ul><li>No row went missing: each one is in the report or listed as left out.</li><li>Tonnes and TEUs match across the raw file, the report and the database.</li><li>Repeated lines were caught and every line has a customer.</li></ul></div>
+<div class="card"><h3>What it still gets wrong</h3><ul><li>Short forms it cannot work out, such as AGCY for Agencies.</li><li>Two mistakes in one name, such as a typo plus a short form.</li><li>A name with the trade word missing that could be either of two companies.</li><li>The check does not judge names, so look at new customers too.</li></ul></div>
+</div>
+</div></section>
+
+<section><div class="wrap">
+<h2>Run it yourself</h2>
+<p class="lead">Python 3.10 or later. Files: <a href="sample/raw_2026-11.csv">a raw month</a>, <a href="sample/check_names_2026-01.xlsx">the names sheet</a>, <a href="sample/cargo_report_2026-11.xlsx">the report</a> and <a href="sample/checks_2026-11.txt">the check result</a>.</p>
+<pre>pip install -r requirements.txt
+
+# make the data and run all 11 months
+python run.py demo
+
+# step 1: the names to check
+python run.py prepare --month 2026-11
+
+# step 2: report, checks, dashboard
+python run.py build --month 2026-11</pre>
+</div></section>
+</main>
+<footer><div class="wrap">Victor Orebo, data analyst, Nairobi. <a href="mailto:orebovictor@gmail.com">orebovictor@gmail.com</a> &middot; <a href="../">Portfolio</a></div></footer>
+<div class="tip" id="tip"></div>
+<script>
+const D = __DATA__;
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const fmt = n => Math.round(n).toLocaleString('en-GB');
+const short = n => n >= 10000 ? Math.round(n / 1000) + 'k' : n >= 1000 ? (n / 1000).toFixed(1) + 'k' : String(Math.round(n));
+const monthName = (m, style) => new Date(m + '-15T00:00:00Z').toLocaleDateString('en-GB', {month: style || 'long', year: style ? '2-digit' : 'numeric', timeZone: 'UTC'});
+// row: [month, country, type, commodity, customer, tonnes, teu]
+const state = {m: D.months.length - 1, c: -1, t: -1};
+const keep = r => (state.c < 0 || r[1] === state.c) && (state.t < 0 || r[2] === state.t);
+const sumBy = (rows, key, val) => rows.reduce((a, r) => a.set(r[key], (a.get(r[key]) || 0) + r[val]), new Map());
+const total = (rows, i) => rows.reduce((a, r) => a + r[i], 0);
+const change = (now, before) => before ? ((now / before - 1) * 100 >= 0 ? '+' : '') + ((now / before - 1) * 100).toFixed(1) + '% on month before' : 'no month before';
+
+function options(el, list, all) {
+  el.innerHTML = (all ? `<option value="-1">${all}</option>` : '') + list.map((x, i) => `<option value="${i}">${esc(x)}</option>`).join('');
+}
+options($('f-month'), D.months.map(m => monthName(m)));
+options($('f-country'), D.countries, 'All countries');
+options($('f-type'), D.types, 'All cargo');
+$('f-month').value = state.m;
+for (const [id, k] of [['f-month', 'm'], ['f-country', 'c'], ['f-type', 't']])
+  $(id).addEventListener('change', e => { state[k] = +e.target.value; draw(); });
+
+const tip = $('tip');
+function tooltip(el, html) {
+  const show = e => {
+    tip.innerHTML = html; tip.style.display = 'block';
+    const b = el.getBoundingClientRect(), x = e.clientX || b.left, y = e.clientY || b.top;
+    tip.style.left = Math.min(x + 12, innerWidth - tip.offsetWidth - 8) + 'px';
+    tip.style.top = Math.max(8, y - tip.offsetHeight - 10) + 'px';
+  };
+  el.addEventListener('pointermove', show); el.addEventListener('focus', show);
+  el.addEventListener('pointerleave', () => tip.style.display = 'none');
+  el.addEventListener('blur', () => tip.style.display = 'none');
+}
+
+function bars(el, items) {
+  const max = Math.max(1, ...items.map(i => i.v));
+  el.innerHTML = items.length ? items.map(i => `<div class="bar"><span>${esc(i.name)}</span><span class="t"><i style="width:${i.v / max * 100}%"></i></span><span class="v">${fmt(i.v)}${i.sub ? `<small>${i.sub}</small>` : ''}</span></div>`).join('') : '<p class="note">Nothing for this choice.</p>';
+}
+
+function trend() {
+  const rows = D.rows.filter(keep);
+  const parts = D.months.map((_, m) => [0, 1].map(t => total(rows.filter(r => r[0] === m && r[2] === t), 5)));
+  const max = Math.max(1, ...parts.map(p => p[0] + p[1]));
+  const step = Math.pow(10, Math.floor(Math.log10(max))), unit = max / step > 5 ? step * 2 : max / step > 2 ? step : step / 2;
+  const top = Math.ceil(max / unit) * unit, W = Math.max(260, $('trend').clientWidth), H = 250, L = 44, B = 26, T = 8, slot = (W - L) / D.months.length, bw = Math.min(34, slot * .6);
+  const y = v => T + (H - B - T) * (1 - v / top);
+  let s = '';
+  for (let v = 0; v <= top + 1e-6; v += unit)
+    s += `<line x1="${L}" x2="${W}" y1="${y(v)}" y2="${y(v)}" stroke="${v ? '#E3EAE9' : '#8FA5AB'}"/><text x="${L - 8}" y="${y(v) + 4}" text-anchor="end">${short(v)}</text>`;
+  const seg = (x, v0, v1, colour, round, gap) => {
+    const h = y(v0) - y(v1) - gap; if (h <= 0) return '';
+    const t = y(v1), r = round ? Math.min(4, h) : 0;
+    return `<path d="M${x},${t + h}V${t + r}q0,${-r} ${r},${-r}h${bw - 2 * r}q${r},0 ${r},${r}V${t + h}z" fill="${colour}"/>`;
+  };
+  parts.forEach((p, m) => {
+    const x = L + slot * m + (slot - bw) / 2;
+    s += `<g class="col${m === state.m ? ' on' : ''}" data-m="${m}" tabindex="0" role="button" aria-label="${monthName(D.months[m])}: ${fmt(p[0] + p[1])} tonnes"><rect class="hit" x="${L + slot * m}" y="${T}" width="${slot}" height="${H - B - T}"/>`
+      + seg(x, 0, p[0], '#2A62A8', !p[1], 0) + seg(x, p[0], p[0] + p[1], '#C2451C', true, p[0] ? 2 : 0)
+      + `<text x="${x + bw / 2}" y="${H - 8}" text-anchor="middle">${monthName(D.months[m], 'short').slice(0, slot < 30 ? 1 : 3)}</text></g>`;
+  });
+  $('trend').setAttribute('viewBox', `0 0 ${W} ${H}`);
+  $('trend').innerHTML = s;
+  $('trend').querySelectorAll('.col').forEach(g => {
+    const m = +g.dataset.m, pick = () => { state.m = m; $('f-month').value = m; draw(); };
+    g.addEventListener('click', pick);
+    g.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pick(); $('trend').querySelector(`[data-m="${m}"]`).focus(); } });
+    tooltip(g, `${monthName(D.months[m])}<br>Containerised ${fmt(parts[m][0])} t<br>Conventional ${fmt(parts[m][1])} t<br>Total ${fmt(parts[m][0] + parts[m][1])} t`);
+  });
+  $('trend-table').innerHTML = `<table><thead><tr><th>Month</th><th class="n">Containerised (t)</th><th class="n">Conventional (t)</th></tr></thead><tbody>${parts.map((p, m) => `<tr><td>${monthName(D.months[m])}</td><td class="n">${fmt(p[0])}</td><td class="n">${fmt(p[1])}</td></tr>`).join('')}</tbody></table>`;
+}
+
+function draw() {
+  const rows = D.rows.filter(keep);
+  const now = rows.filter(r => r[0] === state.m), before = rows.filter(r => r[0] === state.m - 1);
+  const who = sumBy(now, 4, 5), whoBefore = sumBy(before, 4, 5);
+  const month = D.facts[D.months[state.m]] || {};
+  const left = Object.values(month.left_out || {}).reduce((a, b) => a + b, 0);
+  const tiles = [['Tonnes', fmt(total(now, 5)), change(total(now, 5), total(before, 5))],
+    ['TEUs', fmt(total(now, 6)), change(total(now, 6), total(before, 6))],
+    ['Customers', fmt(who.size), change(who.size, whoBefore.size)],
+    ['Lines left out', fmt(left), Object.entries(month.left_out || {}).map(([k, v]) => `${v} ${k}`).join(', ')]];
+  $('tiles').innerHTML = tiles.map(([a, b, c]) => `<div class="tile"><span>${a}</span><b>${b}</b><small>${c}</small></div>`).join('');
+  bars($('top'), [...who].sort((a, b) => b[1] - a[1]).slice(0, 10).map(([id, v]) => ({name: D.customers[id], v,
+    sub: state.m === 0 ? '' : whoBefore.has(id) ? change(v, whoBefore.get(id)).replace(' on month before', '') : 'not last month'})));
+  bars($('commodity'), [...sumBy(now, 3, 5)].sort((a, b) => b[1] - a[1]).map(([id, v]) => ({name: D.commodities[id], v})));
+  const recent = sumBy(rows.filter(r => r[0] < state.m && r[0] >= state.m - 3), 4, 5);
+  const seen = rows.filter(r => r[0] < state.m && r[0] >= state.m - 3).reduce((a, r) => a.set(r[4], (a.get(r[4]) || new Set()).add(r[0])), new Map());
+  const gone = [...recent].filter(([id]) => !who.has(id) && seen.get(id).size >= 2).map(([id, v]) => [id, v / Math.min(3, state.m)]).sort((a, b) => b[1] - a[1]).slice(0, 10);
+  $('stopped').innerHTML = gone.length ? `<table><thead><tr><th>Customer</th><th class="n">Tonnes a month</th></tr></thead><tbody>${gone.map(([id, v]) => `<tr><td>${esc(D.customers[id])}</td><td class="n">${fmt(v)}</td></tr>`).join('')}</tbody></table>` : `<p class="note">${state.m > 1 ? 'No regular customer went quiet.' : 'Needs two earlier months to compare.'}</p>`;
+  $('checks').innerHTML = `<table><tbody>${(month.checks || []).map(([name, ok, detail]) => `<tr><td><span class="${ok ? 'pass' : 'fail'}">${ok ? '&#10003; PASS' : '&#10007; FAIL'}</span></td><td>${esc(name)}<br><small>${esc(detail)}</small></td></tr>`).join('')}</tbody></table>`;
+  trend();
+}
+draw();
+let width = innerWidth;
+addEventListener('resize', () => { if (innerWidth !== width) { width = innerWidth; trend(); } });
+
+const S = D.summary;
+if (S.after) {
+  const pct = x => (x * 100).toFixed(1) + '%';
+  const all = D.months.flatMap(m => D.facts[m].checks);
+  $('proof').innerHTML = [[fmt(S.spellings) + ' &rarr; ' + fmt(S.after.customers), `typed spellings became customers (${fmt(S.after.true_customers)} is the true number)`],
+    [pct(S.after.share), 'of lines under the right company after the name check'],
+    [pct(S.before.share), 'if nobody checks the names'],
+    [all.filter(c => c[1]).length + ' of ' + all.length, 'reconciliation checks passed across ' + D.months.length + ' months']]
+    .map(([b, s]) => `<div><b>${b}</b><span>${s}</span></div>`).join('');
+  $('score').textContent = `Because the data is made up, the right answer for every line is known. Over ${D.months.length} months, ${fmt(S.flagged)} names were marked for a person (${fmt(S.first_flagged)} of them in the first month) and ${fmt(S.fixed)} needed a correction. The person was simulated: it gets every marked name right and looks at nothing else. The mess in the data was designed by me, so real files are likely to score lower.`;
+}
+$('ex-in').innerHTML = D.example.typed.map(s => `<li>${esc(s)}</li>`).join('');
+$('ex-out').textContent = D.example.customer;
+$('ex-twin').innerHTML = D.example.twins.map(s => `<li>${esc(s)}</li>`).join('');
+</script>
+</body>
+</html>
